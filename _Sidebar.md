@@ -2,7 +2,7 @@
 
 [[Search]]
 
-[[Indexing-with-ElasticSearch]]
+[[Indexing with ElasticSearch]]
 
 [[Manage Application]]
 
