@@ -22,8 +22,7 @@ You can find ElasticSearch by visiting:
 
 ### ElasticSearch on Rails
 
-[tire](https://github.com/karmi/tire)	
-Tire
+[Tire](https://github.com/karmi/tire) is a gem which exposes the ElasticSearch DSL to a Ruby environment. We can easily integrate ES into our existing models and utilize the included rake tasks for quick index creation and import.
 
 #### Alternative Ruby Gems
 
@@ -64,7 +63,9 @@ Then run the import commands with a `RAILS_ENV` specified:
 
 #### Running tests
 
-In your test helper wrap the line that loads the Rails environment up in a VCR cassette because tire needs to make a call out to ES at load time and this will fail without it:
+Every call to ES is an HTTP call so obviously you'll need to implement VCR or something similar when testing. 
+
+Not-obviously, tire makes a call to ES when it loads the environment so in your test helper wrap the line that loads the Rails environment up in a VCR cassette:
 
 	VCR.use_cassette('load elasticsearch models') do
 	  require File.expand_path('../../config/environment', __FILE__)
