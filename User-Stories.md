@@ -32,4 +32,14 @@ They are semantically the same, but some authors may prefer one or the other
 
 ## The Stories
 
+### Rooms application administrator
+- I manage all facets of the application from the backend user interface, I update rooms, I generate reports, I make other users into admins, I schedule closures. To lighten my workload I need a way to flag certain users as admins for a given group of rooms, say all New York graduate rooms, this way I can hand off the reins of managing NY graduate rooms while I continue to handle the other top-level business.
+
 ### New York based NYU administrator
+- As an NYU employee in NY I am responsible for keeping the list of graduate classes up to date. When I login to the Rooms application I expect a clear way to see how I can handle the rooms. Additionally since this application also has rooms for undergraduate students and shanghai students, which I can see since I'm a global administrator, I need a way to quickly filter out only the rooms which I am currently working on.
+
+### Shanghai based NYU administrator
+- I am a staff member in Shanghai and I manage the rooms for our students here. When I login and go to manage the rooms I only want to see the rooms which I can manage, not all the New York rooms, etc.
+
+### Administrator
+- I help a lot of students who have trouble with booking rooms. Sometimes they say they booked a room and accidentally cancelled it, then when they went back in they couldn't rebook the room. Sometimes they say they made a reservation and when they went to the room someone showed them an identical reservation. I need a way to view a detailed history of each user's bookings, past, present and deleted. 
