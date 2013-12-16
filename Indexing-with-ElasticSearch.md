@@ -71,8 +71,49 @@ Not-obviously, tire makes a call to ES when it loads the environment so in your 
 	  require File.expand_path('../../config/environment', __FILE__)
 	end
 
+#### Performance benchmarking
+
+We ran the following benchmark command to load up the availability grid on a full production database:
+
+    bundle exec rails benchmarker --runs 10 'get "/reservations/new", :reservation => { :which_date => 1.day.from_now.strftime("%Y/%m/%d"), :hour => "1", :minute => "00", :ampm => "pm", :how_long => 180 }'
+
+Before the implementation of ElasticSearch it yielded the results below. This loads up all rooms and reservations entirely from mysql.
+
+    BenchmarkerTest#test_get_reservations_new_reservation_which_date_1_day_from_now_strftime_y_m_d_hour_1_minute_00_ampm_pm_how_long_180 (9.16 sec warmup)
+         wall_time: 8.70 sec
+            memory: unsupported
+           objects: unsupported
+           gc_runs: 11
+           gc_time: -130 ms
+
+After the implementation of ElasticSearch, but before the implementation of cloud-hosted Bonsai, it yielded these results:
+
+    BenchmarkerTest#test_get_reservations_new_reservation_which_date_1_day_from_now_strftime_y_m_d_hour_1_minute_00_ampm_pm_how_long_180 (1.21 sec warmup)
+         wall_time: 434 ms
+            memory: unsupported
+           objects: unsupported
+           gc_runs: 2
+           gc_time: -40 ms
+
+After implementation of Bonsai cloud-hosted ElasticSearch:
+
+    BenchmarkerTest#test_get_reservations_new_reservation_which_date_1_day_from_now_strftime_y_m_d_hour_1_minute_00_ampm_pm_how_long_180 (878 ms warmup)
+         wall_time: 197 ms
+            memory: unsupported
+           objects: unsupported
+           gc_runs: 0
+           gc_time: -40 ms
+
+We ran the benchmarks in intervals of 10, 100 and 1000 runs with only an increase of 20-40 ms. Caching was ignored. Also note the drastic decrease in garbage collection.
+
+##### That's a 97.74% decrease in time spent on the most expensive action in the application.
+
+To make meanings of these metrics see the readme from rails-perftest: [https://github.com/rails/rails-perftest#metrics](https://github.com/rails/rails-perftest#metrics)
+
 ### Bonsai: Cloud-hosted ElasticSearch
 
 In a development environment we can use a locally installed ES instance and access it at `http://localhost:9200/test_reservations`. However, when moving into a production capacity it's important to ensure that the data is quickly retrievable with as little downtime as is possible and frequent backups. So, without utilizing any Microsoft products but just stealing a phrase, to the cloud!
 
 [Bonsai](http://www.bonsai.io/) is a cloud-hosted ES service which functions as an add-on through [Heroku](http://www.heroku.com).
+
+We are implementing Bonsai for the rooms app in production.
