@@ -71,6 +71,14 @@ Not-obviously, tire makes a call to ES when it loads the environment so in your 
 	  require File.expand_path('../../config/environment', __FILE__)
 	end
 
+### Bonsai: Cloud-hosted ElasticSearch
+
+In a development environment we can use a locally installed ES instance and access it at `http://localhost:9200/test_reservations`. However, when moving into a production capacity it's important to ensure that the data is quickly retrievable with as little downtime as is possible and frequent backups. So, without utilizing any Microsoft products but just stealing a phrase, to the cloud!
+
+[Bonsai](http://www.bonsai.io/) is a cloud-hosted ES service which functions as an add-on through [Heroku](http://www.heroku.com).
+
+The rooms application has implemented Bonsai in production.
+
 #### Performance benchmarking
 
 We ran the following benchmark command to load up the availability grid on a full production database:
@@ -109,11 +117,3 @@ We ran the benchmarks in intervals of 10, 100 and 1000 runs with only an increas
 ##### That's a 97.74% decrease in time spent on the most expensive action in the application.
 
 To make meanings of these metrics see the readme from rails-perftest: [https://github.com/rails/rails-perftest#metrics](https://github.com/rails/rails-perftest#metrics)
-
-### Bonsai: Cloud-hosted ElasticSearch
-
-In a development environment we can use a locally installed ES instance and access it at `http://localhost:9200/test_reservations`. However, when moving into a production capacity it's important to ensure that the data is quickly retrievable with as little downtime as is possible and frequent backups. So, without utilizing any Microsoft products but just stealing a phrase, to the cloud!
-
-[Bonsai](http://www.bonsai.io/) is a cloud-hosted ES service which functions as an add-on through [Heroku](http://www.heroku.com).
-
-We are implementing Bonsai for the rooms app in production.
