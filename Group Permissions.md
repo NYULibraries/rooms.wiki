@@ -1,5 +1,3 @@
-## Group Permissions
-
 Rooms belongs to room groups and room groups have sets of permissions for user groups.
 
 This sets us up to make policy decisions for different room/user combinations.
