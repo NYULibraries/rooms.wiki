@@ -11,6 +11,9 @@ So the purpose of this app became to meld the needs of both these existing apps 
 ## Scheduled Jobs? Scheduled Jobs!
 Checkout our [[Scheduled Jobs]] wiki page for more information on scheduled jobs.
 
+## API-a-go-go
+See the [[APIs]] Documentation for ways to use Rooms within your application.
+
 ## Are you actively developing Rooms?
 No current roadmap, but we are accepting ideas on how to make this better and faster. Turbolinks? ElasticSearch optimizing? Anyone?
 
