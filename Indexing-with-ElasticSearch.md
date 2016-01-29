@@ -6,21 +6,31 @@ The rooms search uses indexed searching courtesy of [ElasticSearch](http://www.e
 
 If you are locally hosting ES or setting it up for development, download [the latest distribution](http://www.elasticsearch.org/guide/reference/setup/installation/).
 
-Or install it from homebrew on a Mac:
+Or install the last 1.7.x from homebrew on a Mac:
 
-	brew install elasticsearch
+	brew install elasticsearch17
 
-**Note** Make sure you are using the most recent 1.x. You will need to install Java 1.7 to run it.
+Currently works with 1.7.2 on Bonsai and 1.7.4 on Travis.
+
+**Note** You will need to install Java 1.7 or later to run it.
 
 ### Start up ElasticSearch for development
 
 To start it up locally run the following command `bin/elasticsearch`. Alternatively you can start it up with a custom config file:
 
-	sudo elasticsearch -D es.config=/usr/local/opt/elasticsearch/config/elasticsearch.yml
+	sudo elasticsearch
 
 You can find ElasticSearch by visiting:
 
 	http://localhost:9200/
+
+### Initialization Failed
+
+If you get this you may have a corrupt index. Be careful with this but you may need to delete the entire index and recreate it with:
+
+```
+rm -rf /usr/local/var/elasticsearch
+```
 
 ### ElasticSearch on Rails
 
