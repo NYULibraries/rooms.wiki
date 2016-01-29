@@ -32,17 +32,6 @@ If you get this you may have a corrupt index. Be careful with this but you may n
 rm -rf /usr/local/var/elasticsearch
 ```
 
-### ElasticSearch on Travis
-
-To ensure that tests continue to work on travis for our specific version of ElasticSearch add the following to your `.travis.yml`:
-
-```
-before_script:
-  - curl -0 https://download.elastic.co/elasticsearch/elasticsearch/elasticsearch-1.7.4.deb && sudo dpkg -i --force-confnew elasticsearch-1.7.4.deb
-  - sudo service elasticsearch start
-	- sleep 10
-```
-
 ### ElasticSearch on Rails
 
 [Tire](https://github.com/karmi/tire) is a gem which exposes the ElasticSearch DSL to a Ruby environment. We can easily integrate ES into our existing models and utilize the included rake tasks for quick index creation and import.
