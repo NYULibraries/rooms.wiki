@@ -1,22 +1,23 @@
 ## Rooms search with ElasticSearch (ES)
 
-The rooms search uses indexed searching courtesy of [ElasticSearch](http://www.elasticsearch.org/) with the gem [tire](https://github.com/karmi/tire) which exposes the ElasticSearch DSL to integrate easily with ActiveRecord.
+The rooms search uses indexed searching courtesy of [ElasticSearch](http://www.elasticsearch.org/) with the gem ~~[tire](https://github.com/karmi/tire)~~ [elasticsearch-rails](https://github.com/elastic/elasticsearch-rails) which exposes the [ElasticSearch DSL](https://www.elastic.co/guide/en/elasticsearch/reference/current/query-dsl.html) to integrate easily with ActiveRecord.
 
 ### Install ElasticSearch
 
-If you are locally hosting ES or setting it up for development, download [the latest distribution](http://www.elasticsearch.org/guide/reference/setup/installation/).
+If you are locally hosting ES or setting it up for development, download [the latest distribution](https://www.elastic.co/downloads/elasticsearch).
 
 Or install it from homebrew on a Mac:
 
-	brew install elasticsearch
+	brew search elasticsearch
+	brew install elasticsearch@2.4
 
-**Note** Make sure you are using the most recent 1.x. You will need to install Java 1.7 to run it.
+**Version Note** 12/16/16 - Upgraded to ElasticSearch 2.4.
 
 ### Start up ElasticSearch for development
 
-To start it up locally run the following command `bin/elasticsearch`. Alternatively you can start it up with a custom config file:
+To start it up locally run the following command `elasticsearch`. Alternatively you can start it up with a custom config file:
 
-	sudo elasticsearch -D es.config=/usr/local/opt/elasticsearch/config/elasticsearch.yml
+	elasticsearch -D es.config=config/elasticsearch.yml
 
 You can find ElasticSearch by visiting:
 
@@ -24,22 +25,20 @@ You can find ElasticSearch by visiting:
 
 ### ElasticSearch on Rails
 
-[Tire](https://github.com/karmi/tire) is a gem which exposes the ElasticSearch DSL to a Ruby environment. We can easily integrate ES into our existing models and utilize the included rake tasks for quick index creation and import.
-
-**Update** Tire has been _retired_ (ha-ha) and doesn't support ES 1.x. This project should be updated to use [elasticsearch-rails](https://github.com/elasticsearch/elasticsearch-rails), the recommended way to interface with ES in Rails.
+[elasticsearch-rails](https://github.com/elastic/elasticsearch-rails) is a gem which exposes the ElasticSearch DSL to a Ruby environment. We can easily integrate ES into our existing models and utilize the included rake tasks for quick index creation and import.
 
 ### Index records in ElasticSearch
 
-Tire comes with the following rake commands with which you can index your models into your tire environment:
+Elasticsearch-rails comes with the following rake commands with which you can index your models from your database into your ES environment:
 
-	bundle exec rake environment tire:import CLASS=Room FORCE=true
-	bundle exec rake environment tire:import CLASS=Reservation FORCE=true
+	RAILS_ENV=staging bundle exec rake environment elasticsearch:import:model CLASS='Room' FORCE=true
+	RAILS_ENV=staging bundle exec rake environment elasticsearch:import:model CLASS='Reservation' FORCE=true
 
 ### Environment-specific ElasticSearch indexes
 
-Add this to your Tire model:
+The default index name uses the model name. If you want to maintain environment based indexes add the following to your `Reservation` model:
 
-	index_name("#{Rails.env}_reservations")
+	index_name { "#{Rails.env}_reservations" }
 
 This will create environment-specific indexes like:
 
@@ -49,31 +48,34 @@ This will create environment-specific indexes like:
 
 #### Creating a test index
 
-The above environment-specific index won't work in the test environment without a minor tweak.
+Use the, frankly amazing, [elasticsearch-extensions](https://github.com/elastic/elasticsearch-ruby/tree/master/elasticsearch-extensions) gem to launch elasticsearch instances only for your test suite:
 
-When using WebMock and VCR in test environment you cannot make physical web requests so when trying to run a tire import with the `RAILS_ENV=test` variable the Rails environment is loaded up but WebMock requires you to stub loading the ES model and spits out an error. A workaround for this was to add the following code to an initializer:
+```
+# Gemfile
+group :test do
+	gem 'elasticsearch-extensions'
+end
 
-	if Rails.env.test?
-	  WebMock.allow_net_connect!
+# spec/rails_helper.rb OR spec/spec_helper.rb
+ES_CLASSES = [Room, Reservation]
+config.before :suite do
+	Elasticsearch::Extensions::Test::Cluster.start(port: 9200) unless Elasticsearch::Extensions::Test::Cluster.running?
+	ES_CLASSES.each do |esc|
+		esc.__elasticsearch__.create_index! force: true
 	end
+end
 
-Then run the import commands with a `RAILS_ENV` specified:
-
-	RAILS_ENV=staging bundle exec rake environment tire:import CLASS=Reservation FORCE=true
-
-#### Running tests
-
-Every call to ES is an HTTP call so obviously you'll need to implement VCR or something similar when testing.
-
-Not-obviously, tire makes a call to ES when it loads the environment so in your test helper wrap the line that loads the Rails environment up in a VCR cassette:
-
-	VCR.use_cassette('load elasticsearch models') do
-	  require File.expand_path('../../config/environment', __FILE__)
+config.after :suite  do
+	ES_CLASSES.each do |esc|
+	 esc.__elasticsearch__.client.indices.delete index: esc.index_name
 	end
+	Elasticsearch::Extensions::Test::Cluster.stop(port: 9200)
+end
+```
 
 ### Bonsai: Cloud-hosted ElasticSearch
 
-In a development environment we can use a locally installed ES instance and access it at `http://localhost:9200/test_reservations`. However, when moving into a production capacity it's important to ensure that the data is quickly retrievable with as little downtime as is possible and frequent backups. So, without utilizing any Microsoft products but just stealing a phrase, to the cloud!
+In a development environment we can use a locally installed ES instance and access it at `http://localhost:9200/test_reservations`. However, when moving into a production capacity it's important to ensure that the data is quickly retrievable with as little downtime as is possible and frequent backups. So...cloud.
 
 [Bonsai](http://www.bonsai.io/) is a cloud-hosted ES service which functions as an add-on through [Heroku](http://www.heroku.com).
 
