@@ -1,0 +1,3 @@
+## Assuming patron status
+
+To have your user assume a specific patron status, open a console in the desired environment. First, edit `ENV['ROOMS_DEFAULT_ADMINS']`, with yaml content, such that the yaml excludes the user you wish to edit. Then, set the user's `admin_roles_mask` to `nil` and edit the `patron_status` field to that of the desired patron. These values are set in `ENV['ROOMS_ROLES_AUTHORIZED']` yaml.
